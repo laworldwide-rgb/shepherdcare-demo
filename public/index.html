@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ShepherdCare · Interactive Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f1a;--surface:#131722;--card:#1a1e2e;--card2:#1e2236;
+  --border:#2a2d3a;--border2:#333748;
+  --purple:#6366f1;--purple-l:#a78bfa;--purple-bg:#1e1b4b;--purple-dim:#6366f122;
+  --gold:#f59e0b;--gold-dim:#f59e0b22;
+  --green:#10b981;--green-dim:#10b98122;
+  --red:#ef4444;--red-dim:#ef444422;
+  --blue:#3b82f6;--pink:#ec4899;--brown:#92400e;
+  --text:#e8e4d9;--soft:#94a3b8;--muted:#64748b;--white:#ffffff;
+  --radius:14px;--radius-sm:10px;--radius-xs:7px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── Utility ── */
+.hidden{display:none!important}
+.flex{display:flex}
+.col{flex-direction:column}
+.center{align-items:center}
+.between{justify-content:space-between}
+.gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap16{gap:16px}
+.f1{flex:1}.shrink0{flex-shrink:0}
+.bold{font-weight:700}.semi{font-weight:600}
+.small{font-size:12px}.xsmall{font-size:11px}.tiny{font-size:10px}
+.muted{color:var(--muted)}.soft{color:var(--soft)}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── Demo banner ── */
+.demo-banner{
+  background:linear-gradient(135deg,#1e1b4b,#1a1e2e);
+  border-bottom:1px solid var(--purple);
+  padding:8px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  font-size:12px;
+}
+.demo-banner-left{display:flex;align-items:center;gap:8px;color:var(--purple-l);font-weight:600;}
+.demo-badge{background:var(--purple);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.5px;}
+.demo-banner-right{color:var(--muted);font-size:11px;text-align:right;}
+
+/* ── App shell ── */
+#app{position:fixed;top:36px;left:0;right:0;bottom:0;display:flex;flex-direction:column;}
+
+/* ── Login screen ── */
+#login-screen{
+  position:fixed;inset:0;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;z-index:500;
+  overflow-y:auto;
+}
+.login-logo{font-size:48px;margin-bottom:8px;}
+.login-title{font-family:'DM Serif Display',serif;font-size:32px;color:var(--text);margin-bottom:4px;}
+.login-sub{font-size:14px;color:var(--muted);margin-bottom:8px;}
+.login-church{font-size:13px;color:var(--purple-l);font-weight:600;margin-bottom:32px;}
+.login-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;text-align:center;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px;margin-bottom:24px;}
+.role-btn{
+  background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:16px 14px;cursor:pointer;transition:all .2s;text-align:left;
+  display:flex;align-items:center;gap:12px;
+}
+.role-btn:hover{border-color:var(--purple);background:var(--purple-dim);transform:translateY(-1px);}
+.role-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;}
+.role-info{min-width:0;}
+.role-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.role-title{font-size:11px;color:var(--muted);}
+.login-note{font-size:11px;color:var(--muted);text-align:center;max-width:340px;line-height:1.5;}
+
+/* ── Top bar ── */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 16px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;position:relative;z-index:100;
+}
+.topbar-logo{font-size:16px;font-weight:700;color:var(--purple-l);display:flex;align-items:center;gap:6px;}
+.topbar-center{font-size:15px;font-weight:700;color:var(--text);}
+.topbar-actions{display:flex;align-items:center;gap:8px;}
+.icon-btn{width:34px;height:34px;border-radius:8px;background:none;border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--soft);transition:all .15s;}
+.icon-btn:hover{background:var(--card);border-color:var(--border2);color:var(--text);}
+.avatar-btn{width:34px;height:34px;border-radius:9px;border:none;cursor:pointer;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+/* ── Main content area ── */
+.main{flex:1;overflow-y:auto;padding:16px 16px 80px;}
+
+/* ── Bottom nav ── */
+.bnav{
+  background:var(--surface);border-top:1px solid var(--border);
+  display:flex;align-items:stretch;
+  height:60px;flex-shrink:0;
+}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:10px;font-weight:600;transition:color .15s;padding:0;}
+.bnav-item.active{color:var(--purple-l);}
+.bnav-item .nav-icon{font-size:20px;line-height:1;}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.card+.card{margin-top:12px;}
+
+/* ── Stat tiles ── */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+.stat-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .2s;}
+.stat-tile:hover{border-color:var(--purple);transform:translateY(-1px);}
+.stat-tile.wide{grid-column:span 2;}
+.stat-num{font-size:28px;font-weight:700;color:var(--text);line-height:1;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;}
+.stat-icon{font-size:20px;margin-bottom:6px;}
+
+/* ── Section header ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sec-title{font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.8px;}
+
+/* ── Member row ── */
+.member-row{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;gap:12px;
+  transition:all .15s;
+}
+.member-row:hover{border-color:var(--border2);background:var(--card2);}
+.avatar{border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+
+/* ── Tags ── */
+.tag{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;}
+
+/* ── Note card ── */
+.note-card{background:var(--card);border-left:3px solid var(--purple);border-radius:0 var(--radius) var(--radius) 0;padding:14px;margin-bottom:10px;}
+
+/* ── Task row ── */
+.task-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;}
+.task-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;}
+.task-check.done{background:var(--green);border-color:var(--green);}
+
+/* ── Inputs ── */
+.inp{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border .15s;}
+.inp:focus{border-color:var(--purple);}
+.inp::placeholder{color:var(--muted);}
+select.inp{cursor:pointer;}
+textarea.inp{resize:vertical;min-height:90px;line-height:1.6;}
+.lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+
+/* ── Buttons ── */
+.btn{border:none;border-radius:var(--radius-sm);padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:var(--purple);color:#fff;}
+.btn-primary:hover{background:#5558e8;}
+.btn-secondary{background:var(--card);border:1.5px solid var(--border);color:var(--soft);}
+.btn-secondary:hover{border-color:var(--border2);color:var(--text);}
+.btn-danger{background:var(--red-dim);border:1px solid var(--red);color:var(--red);}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:#00000088;z-index:300;display:flex;align-items:flex-end;justify-content:center;padding:0;}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;}
+.modal-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:18px;}
+
+/* ── Detail view ── */
+.detail-hdr{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.detail-avatar{width:56px;height:56px;border-radius:14px;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.info-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+.info-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.info-val{font-size:14px;color:var(--text);}
+.info-lbl{font-size:11px;color:var(--muted);}
+
+/* ── Note type pills ── */
+.note-types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.note-type-btn{padding:7px 12px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.note-type-btn.active{background:var(--purple-dim);border-color:var(--purple);color:var(--purple-l);}
+
+/* ── Search overlay ── */
+.search-overlay{position:fixed;inset:0;background:#00000099;z-index:400;padding:60px 16px 24px;}
+.search-box{background:var(--surface);border-radius:var(--radius);padding:16px;max-width:480px;margin:0 auto;}
+.search-result{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius-sm);cursor:pointer;transition:background .15s;}
+.search-result:hover{background:var(--card);}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 18px;font-size:13px;font-weight:600;color:var(--text);z-index:999;box-shadow:0 8px 24px #00000066;white-space:nowrap;animation:slideUp .25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── Priority colors ── */
+.pri-urgent{color:var(--red)}.pri-high{color:var(--gold)}.pri-medium{color:var(--blue)}.pri-low{color:var(--muted)}
+
+/* ── Milestone card ── */
+.milestone{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.milestone:last-child{border-bottom:none;}
+.milestone-days{font-size:11px;font-weight:700;color:var(--purple-l);background:var(--purple-dim);padding:3px 8px;border-radius:20px;white-space:nowrap;}
+
+/* ── Status update buttons ── */
+.status-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.status-btn{flex:1;min-width:80px;padding:10px 8px;border-radius:var(--radius-sm);border:1.5px solid;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+
+/* ── Responsive ── */
+@media(min-width:600px){
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+  .stat-tile.wide{grid-column:span 1}
+  .role-grid{grid-template-columns:repeat(3,1fr)}
+  .modal-overlay{align-items:center}
+  .modal-box{border-radius:var(--radius);max-height:80vh}
+}
+
+/* ── Reset notice ── */
+.reset-notice{background:var(--gold-dim);border:1px solid var(--gold);border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+</style>
+</head>
+<body>
+
+<!-- Demo Banner -->
+<div class="demo-banner">
+  <div class="demo-banner-left">
+    <span class="demo-badge">DEMO</span>
+    ✦ ShepherdCare — Interactive Preview
+  </div>
+  <a href="shepherdcare_tutorial.html" style="margin-left:auto;background:var(--purple-bg);color:var(--purple-l);border:1px solid var(--purple);border-radius:7px;padding:4px 12px;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap">📖 Guide</a>
+</div>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <div class="login-logo">✦</div>
+  <div class="login-title">ShepherdCare</div>
+  <div class="login-sub">Pastoral Care Platform</div>
+  <div class="login-church">Grace Community Church — Demo</div>
+  <div class="login-label">Sign in as a staff member to explore</div>
+  <div class="role-grid" id="role-grid"></div>
+  <div class="login-note">🔁 All data resets each time you sign in. Add members, write care notes, create tasks — explore freely.</div>
+  <a href="shepherdcare_tutorial.html" style="margin-top:16px;color:var(--purple-l);font-size:13px;font-weight:600;text-decoration:none">📖 View Demo Guide →</a>
+</div>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-logo">✦ ShepherdCare</div>
+    <div class="topbar-center" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="search-btn" title="Search">🔍</button>
+      <button class="avatar-btn" id="user-avatar-btn" title="Switch role"></button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main" id="main-content"></div>
+
+  <!-- Bottom Nav -->
+  <div class="bnav">
+    <button class="bnav-item active" data-page="dashboard"><div class="nav-icon">⌂</div>Dashboard</button>
+    <button class="bnav-item" data-page="members"><div class="nav-icon">👥</div>Congregation</button>
+    <button class="bnav-item" data-page="tasks"><div class="nav-icon">✅</div>Tasks</button>
+    <button class="bnav-item" data-page="activity"><div class="nav-icon">📋</div>Activity</button>
+    <button class="bnav-item" data-page="team"><div class="nav-icon">⚙</div>Team</button>
+  </div>
+</div>
+
+<!-- Search Overlay -->
+<div class="search-overlay hidden" id="search-overlay">
+  <div class="search-box">
+    <div class="flex gap8 center" style="margin-bottom:12px">
+      <input class="inp f1" id="search-input" placeholder="Search members, notes…" style="font-size:15px"/>
+      <button class="btn btn-secondary" id="search-close" style="padding:10px 14px">Cancel</button>
+    </div>
+    <div id="search-results"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast hidden" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DEMO DATA
+// ══════════════════════════════════════════════
+
+const ROLES = [
+  { id:'sp',  name:'Pastor David Mercer',    role:'Senior Pastor',  color:'#6366f1', initials:'DM' },
+  { id:'cp',  name:'Pastor Lisa Okafor',     role:'Co-Pastor',      color:'#3b82f6', initials:'LO' },
+  { id:'cap', name:'Pastor James Whitfield', role:'Care Pastor',    color:'#10b981', initials:'JW' },
+  { id:'el',  name:'Elder Ruth Simmons',     role:'Elder',          color:'#f59e0b', initials:'RS' },
+  { id:'ym',  name:'Marcus Hill',            role:'Youth Minister', color:'#ec4899', initials:'MH' },
+  { id:'vol', name:'Sandra Torres',          role:'Volunteer',      color:'#8b5cf6', initials:'ST' },
+];
+
+const ROLE_PERMS = {
+  'Senior Pastor':  { canAddNote:true,  canEdit:true,  canDelete:true,  canSeePrivate:true,  canManageTeam:true,  canViewAll:true  },
+  'Co-Pastor':      { canAddNote:true,  canEdit:true,  canDelete:true,  canSeePrivate:true,  canManageTeam:false, canViewAll:true  },
+  'Care Pastor':    { canAddNote:true,  canEdit:true,  canDelete:true,  canSeePrivate:false, canManageTeam:false, canViewAll:true  },
+  'Elder':          { canAddNote:true,  canEdit:true,  canDelete:false, canSeePrivate:false, canManageTeam:false, canViewAll:true  },
+  'Youth Minister': { canAddNote:true,  canEdit:false, canDelete:false, canSeePrivate:false, canManageTeam:false, canViewAll:false },
+  'Volunteer':      { canAddNote:false, canEdit:true,  canDelete:false, canSeePrivate:false, canManageTeam:false, canViewAll:true  },
+};
+
+const ROLE_COLOR = {
+  'Senior Pastor':'#6366f1','Co-Pastor':'#3b82f6','Care Pastor':'#10b981',
+  'Elder':'#f59e0b','Youth Minister':'#ec4899','Volunteer':'#8b5cf6'
+};
+
+const STATUS_CFG = {
+  active:     { label:'Active',     color:'#10b981' },
+  needs_care: { label:'Needs Care', color:'#f59e0b' },
+  critical:   { label:'Critical',   color:'#ef4444' },
+  inactive:   { label:'Inactive',   color:'#64748b' },
+};
+
+const NOTE_ICONS = { visit:'🏠', hospital:'🏥', call:'📞', text:'💬', meeting:'🤝', prayer:'🙏', email:'✉️' };
+const GROUPS = ['Seniors Ministry','Youth Group','Worship Team','Deacons','Bereaved','New Members','Homebound','Singles Ministry'];
+
+function seedMembers() {
+  return [
+    { id:'m1',  name:'Dorothy Mae Washington', phone:'(404) 555-0142', email:'dorothy.w@email.com', address:'112 Peachtree Ln, Atlanta, GA', birthday:'03-15', anniversary:'06-22', status:'needs_care', assignedTo:'cap', groups:['Seniors Ministry','Bereaved'], gender:'Female', maritalStatus:'widowed', spouseName:'', spouseId:null, hasChildren:true, children:[{name:'Michael Washington',birthday:'05-10'},{name:'Carol Washington',birthday:'09-03'}], memberType:'member', createdAt: new Date(Date.now()-86400000*120).toISOString() },
+    { id:'m2',  name:'Robert James Holloway',  phone:'(404) 555-0198', email:'rjholloway@email.com', address:'2234 Oak Street, Decatur, GA', birthday:'07-04', anniversary:'08-19', status:'critical',    assignedTo:'sp',  groups:['Deacons'], gender:'Male', maritalStatus:'married', spouseName:'Patricia Holloway', spouseId:'m3', hasChildren:true, children:[{name:'James Jr.',birthday:'02-14'},{name:'Alicia',birthday:'11-28'},{name:'Dwayne',birthday:'07-22'}], memberType:'member', createdAt: new Date(Date.now()-86400000*200).toISOString() },
+    { id:'m3',  name:'Patricia Ann Holloway',  phone:'(404) 555-0199', email:'pam.holloway@email.com', address:'2234 Oak Street, Decatur, GA', birthday:'11-02', anniversary:'08-19', status:'needs_care', assignedTo:'sp',  groups:['Worship Team'], gender:'Female', maritalStatus:'married', spouseName:'Robert Holloway', spouseId:'m2', hasChildren:true, children:[{name:'James Jr.',birthday:'02-14'},{name:'Alicia',birthday:'11-28'},{name:'Dwayne',birthday:'07-22'}], memberType:'member', createdAt: new Date(Date.now()-86400000*200).toISOString() },
+    { id:'m4',  name:'Marcus Deon Thompson',   phone:'(770) 555-0167', email:'mthompson@email.com', address:'88 Riverside Dr, Marietta, GA', birthday:'01-30', anniversary:'', status:'active', assignedTo:'ym', groups:['Youth Group'], gender:'Male', maritalStatus:'single', spouseName:'', spouseId:null, hasChildren:false, children:[], memberType:'member', createdAt: new Date(Date.now()-86400000*45).toISOString() },
+    { id:'m5',  name:'Gloria Jean Patterson',  phone:'(678) 555-0211', email:'gpatterson@email.com', address:'441 Magnolia Ave, Stone Mountain, GA', birthday:'05-18', anniversary:'04-12', status:'active', assignedTo:'el', groups:['Seniors Ministry','Worship Team'], gender:'Female', maritalStatus:'married', spouseName:'Henry Patterson', spouseId:'m6', hasChildren:true, children:[{name:'Denise Patterson',birthday:'03-07'}], memberType:'member', createdAt: new Date(Date.now()-86400000*300).toISOString() },
+    { id:'m6',  name:'Henry Lee Patterson',    phone:'(678) 555-0212', email:'hpatterson@email.com', address:'441 Magnolia Ave, Stone Mountain, GA', birthday:'08-25', anniversary:'04-12', status:'active', assignedTo:'el', groups:['Deacons'], gender:'Male', maritalStatus:'married', spouseName:'Gloria Patterson', spouseId:'m5', hasChildren:true, children:[{name:'Denise Patterson',birthday:'03-07'}], memberType:'member', createdAt: new Date(Date.now()-86400000*300).toISOString() },
+    { id:'m7',  name:'Aaliyah Rose Jenkins',   phone:'(404) 555-0334', email:'ajenkins@email.com', address:'19 Elm Court, Atlanta, GA', birthday:'12-08', anniversary:'', status:'active', assignedTo:'ym', groups:['Youth Group','Worship Team'], gender:'Female', maritalStatus:'single', spouseName:'', spouseId:null, hasChildren:false, children:[], memberType:'member', createdAt: new Date(Date.now()-86400000*60).toISOString() },
+    { id:'m8',  name:'Theodore Earl Simmons',  phone:'(770) 555-0088', email:'tsimmons@email.com', address:'560 Brookwood Blvd, Smyrna, GA', birthday:'02-14', anniversary:'10-05', status:'needs_care', assignedTo:'cap', groups:['Seniors Ministry','Homebound'], gender:'Male', maritalStatus:'married', spouseName:'Ruth Simmons', spouseId:null, hasChildren:false, children:[], memberType:'member', createdAt: new Date(Date.now()-86400000*180).toISOString() },
+    { id:'m9',  name:'Keisha Monique Brown',   phone:'(404) 555-0449', email:'kbrown@email.com', address:'77 Pecan Way, College Park, GA', birthday:'06-30', anniversary:'', status:'active', assignedTo:'vol', groups:['New Members','Singles Ministry'], gender:'Female', maritalStatus:'single', spouseName:'', spouseId:null, hasChildren:false, children:[], memberType:'member', createdAt: new Date(Date.now()-86400000*14).toISOString() },
+    { id:'m10', name:'Emmanuel Kwesi Asante',  phone:'(678) 555-0567', email:'easante@email.com', address:'320 Clairmont Rd, Chamblee, GA', birthday:'09-12', anniversary:'03-28', status:'active', assignedTo:'sp', groups:['Worship Team','Deacons'], gender:'Male', maritalStatus:'married', spouseName:'Abena Asante', spouseId:null, hasChildren:true, children:[{name:'Kwame Asante',birthday:'04-17'},{name:'Ama Asante',birthday:'12-01'}], memberType:'member', createdAt: new Date(Date.now()-86400000*90).toISOString() },
+    { id:'m11', name:'Brittany Nicole Foster', phone:'(404) 555-0782', email:'bfoster@email.com', address:'', birthday:'', anniversary:'', status:'active', assignedTo:'vol', groups:['New Members'], gender:'Female', maritalStatus:'single', spouseName:'', spouseId:null, hasChildren:false, children:[], memberType:'visitor', createdAt: new Date(Date.now()-86400000*7).toISOString() },
+    { id:'m12', name:'James Earl Carter III',  phone:'(770) 555-0923', email:'jcarter3@email.com', address:'104 Willow Run, Norcross, GA', birthday:'04-22', anniversary:'07-14', status:'active', assignedTo:'cap', groups:['Deacons','New Members'], gender:'Male', maritalStatus:'married', spouseName:'Beverly Carter', spouseId:null, hasChildren:true, children:[{name:'Jaylen Carter',birthday:'08-09'}], memberType:'member', createdAt: new Date(Date.now()-86400000*30).toISOString() },
+  ];
+}
+
+function seedNotes(members) {
+  const now = Date.now();
+  return [
+    { id:'n1',  memberId:'m2', authorId:'sp',  authorName:'Pastor David Mercer',    authorRole:'Senior Pastor',  type:'hospital', content:"Visited Brother Holloway at Emory University Hospital. He was admitted Sunday evening for chest pains and is scheduled for a stress test tomorrow. His spirits were low but he brightened when we prayed together. Patricia was at his bedside the entire time. Requested continued prayer for peace and healing. Will follow up Thursday.", private:false, date: new Date(now-86400000*1).toISOString() },
+    { id:'n2',  memberId:'m2', authorId:'cap', authorName:'Pastor James Whitfield',  authorRole:'Care Pastor',    type:'call',    content:"Called to check on Brother Holloway. Spoke briefly with Patricia — he rested well overnight. Stress test results expected by end of week. She asked if anyone could bring meals this week. Passed the request to the benevolence team.", private:false, date: new Date(now-86400000*0.5).toISOString() },
+    { id:'n3',  memberId:'m1', authorId:'cap', authorName:'Pastor James Whitfield',  authorRole:'Care Pastor',    type:'visit',   content:"Home visit with Sister Washington. It has been 14 months since her husband Harold passed and she is still grieving deeply, especially as the anniversary approaches. We read Psalm 34 together and she cried throughout. She feels isolated since her mobility has declined. Will coordinate with Seniors Ministry for weekly check-in calls.", private:false, date: new Date(now-86400000*3).toISOString() },
+    { id:'n4',  memberId:'m1', authorId:'sp',  authorName:'Pastor David Mercer',    authorRole:'Senior Pastor',  type:'prayer',  content:"Lifted Sister Washington in intercessory prayer during Wednesday morning prayer meeting. Several intercessors joined in. Believing for renewed strength and divine comfort in her season of grief.", private:false, date: new Date(now-86400000*5).toISOString() },
+    { id:'n5',  memberId:'m8', authorId:'el',  authorName:'Elder Ruth Simmons',     authorRole:'Elder',          type:'visit',   content:"Visited Theodore at home. He has not been able to attend Sunday services in 6 weeks due to his knee surgery recovery. He is doing physical therapy twice a week. Brought communion and we celebrated together. He expressed how much he misses the congregation and asked that we stream the service to him. Arranging device setup this weekend.", private:false, date: new Date(now-86400000*2).toISOString() },
+    { id:'n6',  memberId:'m9', authorId:'vol', authorName:'Sandra Torres',          authorRole:'Volunteer',      type:'meeting', content:"Welcome meeting with Sister Keisha Brown. She joined three weeks ago and has been attending consistently. Very warm and eager to get connected. Interested in the Worship Team and mentioned she plays piano. Connecting her with Emmanuel Asante. Updated her member profile with all information.", private:false, date: new Date(now-86400000*4).toISOString() },
+    { id:'n7',  memberId:'m3', authorId:'sp',  authorName:'Pastor David Mercer',    authorRole:'Senior Pastor',  type:'call',    content:"Called Sister Patricia. She is holding up remarkably well given what Robert is going through. Asked for counseling support for when he is discharged. Scheduled couples session for next month assuming he recovers on schedule. Private notes attached.", private:false, date: new Date(now-86400000*1.5).toISOString() },
+    { id:'n8',  memberId:'m3', authorId:'sp',  authorName:'Pastor David Mercer',    authorRole:'Senior Pastor',  type:'visit',   content:"Confidential counseling pre-session notes. Patricia shared some long-standing relational struggles that have resurfaced under the stress of Robert's illness. Treating this with full confidentiality. Will recommend professional counseling alongside pastoral support.", private:true, date: new Date(now-86400000*1.8).toISOString() },
+    { id:'n9',  memberId:'m11',authorId:'vol', authorName:'Sandra Torres',          authorRole:'Volunteer',      type:'text',    content:"Texted Brittany to welcome her and let her know about our New Members gathering next Sunday. She responded positively and said she will be there. Feels like a genuine fit for our congregation.", private:false, date: new Date(now-86400000*2).toISOString() },
+    { id:'n10', memberId:'m5', authorId:'el',  authorName:'Elder Ruth Simmons',     authorRole:'Elder',          type:'email',   content:"Emailed Sister Gloria regarding the Seniors Ministry luncheon planning. She has graciously offered to coordinate volunteers for the event. Her leadership in this ministry continues to be a tremendous blessing.", private:false, date: new Date(now-86400000*6).toISOString() },
+  ];
+}
+
+function seedTasks(members) {
+  const now = Date.now();
+  return [
+    { id:'t1', memberId:'m2', title:'Coordinate hospital meal train for the Holloways', assignedTo:'cap', priority:'urgent', due: new Date(now+86400000*1).toISOString().split('T')[0], done:false, createdAt: new Date(now-86400000*1).toISOString() },
+    { id:'t2', memberId:'m2', title:'Follow up on stress test results', assignedTo:'sp',  priority:'urgent', due: new Date(now+86400000*2).toISOString().split('T')[0], done:false, createdAt: new Date(now-86400000*1).toISOString() },
+    { id:'t3', memberId:'m1', title:'Coordinate weekly check-in calls from Seniors Ministry', assignedTo:'el',  priority:'high',   due: new Date(now+86400000*3).toISOString().split('T')[0], done:false, createdAt: new Date(now-86400000*3).toISOString() },
+    { id:'t4', memberId:'m8', title:'Set up livestream access for Brother Theodore', assignedTo:'vol', priority:'medium', due: new Date(now+86400000*2).toISOString().split('T')[0], done:false, createdAt: new Date(now-86400000*2).toISOString() },
+    { id:'t5', memberId:'m9', title:'Connect Keisha with Worship Team (Emmanuel Asante)', assignedTo:'vol', priority:'medium', due: new Date(now+86400000*7).toISOString().split('T')[0], done:false, createdAt: new Date(now-86400000*4).toISOString() },
+    { id:'t6', memberId:'m3', title:'Schedule post-discharge couples counseling session', assignedTo:'sp',  priority:'medium', due: new Date(now+86400000*14).toISOString().split('T')[0], done:false, createdAt: new Date(now-86400000*1).toISOString() },
+    { id:'t7', memberId:'m11',title:'Follow up with Brittany after New Members gathering', assignedTo:'vol', priority:'low',    due: new Date(now+86400000*8).toISOString().split('T')[0], done:false, createdAt: new Date(now-86400000*2).toISOString() },
+    { id:'t8', memberId:'m5', title:'Send Seniors Ministry luncheon volunteer list to Gloria', assignedTo:'el', priority:'low', due: new Date(now+86400000*10).toISOString().split('T')[0], done:true, createdAt: new Date(now-86400000*6).toISOString() },
+  ];
+}
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let currentUser = null;
+let members = [];
+let notes = [];
+let tasks = [];
+let currentPage = 'dashboard';
+let selectedMember = null;
+let memberFilter = { group:'All', status:'All', sort:'az' };
+let taskFilter = 'open';
+let toastTimer = null;
+
+function getPerms() { return ROLE_PERMS[currentUser?.role] || {}; }
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+function uid() { return 'x' + Math.random().toString(36).slice(2,10); }
+function fmtMD(d) {
+  if (!d) return '';
+  const p = d.split('-');
+  const mo = p.length===3 ? parseInt(p[1]) : parseInt(p[0]);
+  const dy = p.length===3 ? parseInt(p[2]) : parseInt(p[1]);
+  if (isNaN(mo)||isNaN(dy)) return '';
+  return new Date(2000,mo-1,dy).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function fmtDate(d) { return d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : ''; }
+function fmtShort(d) { return d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : ''; }
+function fmtTime(d) { return d ? new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}) : ''; }
+function daysUntil(d) {
+  if (!d) return 999;
+  const now = new Date(); const p = d.split('-');
+  const mo = p.length===3?+p[1]:+p[0]; const dy = p.length===3?+p[2]:+p[1];
+  const next = new Date(now.getFullYear(),mo-1,dy);
+  if (next < now) next.setFullYear(now.getFullYear()+1);
+  return Math.ceil((next-now)/86400000);
+}
+function avatarInitials(name) { return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function getTeamMember(id) { return ROLES.find(r=>r.id===id); }
+function getMember(id) { return members.find(m=>m.id===id); }
+function canSeeNote(n) { return !n.private || getPerms().canSeePrivate; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.add('hidden'), 2800);
+}
+
+function showModal(html, onShow) {
+  const o = document.getElementById('modal-overlay');
+  const b = document.getElementById('modal-box');
+  b.innerHTML = html;
+  o.classList.remove('hidden');
+  if (onShow) onShow(b);
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+function tagHtml(label, color) {
+  return `<span class="tag" style="background:${color}22;color:${color};border:1px solid ${color}44">${label}</span>`;
+}
+
+// ══════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════
+function buildLoginScreen() {
+  const grid = document.getElementById('role-grid');
+  grid.innerHTML = ROLES.map(r=>`
+    <button class="role-btn" onclick="loginAs('${r.id}')">
+      <div class="role-avatar" style="background:${r.color}22;color:${r.color}">${r.initials}</div>
+      <div class="role-info">
+        <div class="role-name">${r.name.split(' ').slice(-1)[0]}</div>
+        <div class="role-title">${r.role}</div>
+      </div>
+    </button>
+  `).join('');
+}
+
+function loginAs(roleId) {
+  currentUser = ROLES.find(r=>r.id===roleId);
+  // Reset data fresh every login
+  members = seedMembers();
+  notes = seedNotes(members);
+  tasks = seedTasks(members);
+  // Hide login, show app
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  // Set avatar
+  const btn = document.getElementById('user-avatar-btn');
+  btn.textContent = currentUser.initials;
+  btn.style.background = currentUser.color + '33';
+  btn.style.color = currentUser.color;
+  btn.style.border = `1.5px solid ${currentUser.color}`;
+  btn.title = `${currentUser.name} · ${currentUser.role}\nTap to switch role`;
+  btn.onclick = switchRole;
+  // Navigate
+  navigate('dashboard');
+}
+
+function switchRole() {
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  currentUser = null; selectedMember = null; currentPage = 'dashboard';
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function navigate(page) {
+  currentPage = page;
+  selectedMember = null;
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
+  const titles = {dashboard:'Dashboard',members:'Congregation',tasks:'Tasks',activity:'Activity',team:'Team'};
+  document.getElementById('page-title').textContent = titles[page]||'';
+  renderPage();
+}
+
+function renderPage() {
+  const el = document.getElementById('main-content');
+  if (selectedMember) { el.innerHTML = renderMemberDetail(); bindMemberDetail(); return; }
+  switch(currentPage) {
+    case 'dashboard': el.innerHTML = renderDashboard(); bindDashboard(); break;
+    case 'members':   el.innerHTML = renderMembers();   bindMembers();   break;
+    case 'tasks':     el.innerHTML = renderTasks();     bindTasks();     break;
+    case 'activity':  el.innerHTML = renderActivity();  break;
+    case 'team':      el.innerHTML = renderTeam();      break;
+    default: el.innerHTML = renderDashboard(); bindDashboard();
+  }
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard() {
+  const perms = getPerms();
+  const visM = perms.canViewAll ? members : members.filter(m=>m.assignedTo===currentUser.id);
+  const critical = visM.filter(m=>m.status==='critical');
+  const needsCare = visM.filter(m=>m.status==='needs_care');
+  const openTasks = tasks.filter(t=>!t.done&&(perms.canViewAll||t.assignedTo===currentUser.id));
+  const recentNotes = notes.filter(n=>canSeeNote(n)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  const milestones = [...visM.flatMap(m=>[
+    m.birthday?{member:m,type:'🎂 Birthday',days:daysUntil(m.birthday),date:fmtMD(m.birthday)}:null,
+    m.anniversary?{member:m,type:'💍 Anniversary',days:daysUntil(m.anniversary),date:fmtMD(m.anniversary)}:null,
+    ...(m.children||[]).filter(c=>c.birthday).map(c=>({member:m,type:`🎂 ${c.name}`,days:daysUntil(c.birthday),date:fmtMD(c.birthday)}))
+  ])].filter(x=>x&&x.days<=30).sort((a,b)=>a.days-b.days);
+
+  return `
+    <div class="reset-notice">⚠️ <span><strong>Demo Mode</strong> — All data resets when you sign in again. Explore freely!</span></div>
+    <div class="stat-grid">
+      <div class="stat-tile" onclick="filterNav('members','All','All')">
+        <div class="stat-icon">👥</div>
+        <div class="stat-num">${visM.length}</div>
+        <div class="stat-label">Members</div>
+      </div>
+      <div class="stat-tile" onclick="filterNav('members','All','critical')">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-num" style="color:#ef4444">${critical.length}</div>
+        <div class="stat-label">Critical</div>
+      </div>
+      <div class="stat-tile" onclick="filterNav('members','All','needs_care')">
+        <div class="stat-icon">💛</div>
+        <div class="stat-num" style="color:#f59e0b">${needsCare.length}</div>
+        <div class="stat-label">Needs Care</div>
+      </div>
+      <div class="stat-tile" onclick="navigate('tasks')">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num" style="color:#6366f1">${openTasks.length}</div>
+        <div class="stat-label">Open Tasks</div>
+      </div>
+    </div>
+
+    ${critical.length?`
+    <div class="sec-hdr"><div class="sec-title">🚨 Needs Immediate Attention</div></div>
+    ${critical.map(m=>{const s=STATUS_CFG[m.status];return`
+      <div class="member-row" onclick="openMember('${m.id}')">
+        <div class="avatar" style="width:40px;height:40px;font-size:13px;background:${s.color}22;color:${s.color}">${avatarInitials(m.name)}</div>
+        <div class="f1 truncate">
+          <div class="semi" style="font-size:14px">${m.name}</div>
+          <div class="xsmall muted">${m.groups.join(' · ')}</div>
+        </div>
+        ${tagHtml(s.label,s.color)}
+      </div>
+    `}).join('')}`:''}
+
+    ${milestones.length?`
+    <div class="sec-hdr" style="margin-top:20px"><div class="sec-title">🎉 Upcoming Milestones</div></div>
+    <div class="card">
+      ${milestones.map(x=>`
+        <div class="milestone" onclick="openMember('${x.member.id}')">
+          <div class="f1">
+            <div class="semi" style="font-size:13px">${x.member.name}</div>
+            <div class="xsmall muted">${x.type} · ${x.date}</div>
+          </div>
+          <div class="milestone-days">${x.days===0?'Today':x.days===1?'Tomorrow':`${x.days}d`}</div>
+        </div>
+      `).join('')}
+    </div>`:''}
+
+    <div class="sec-hdr" style="margin-top:20px"><div class="sec-title">📋 Recent Activity</div></div>
+    ${recentNotes.map(n=>{const m=getMember(n.memberId);return`
+      <div class="flex gap10 center" style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="${m?`openMember('${m.id}')`:''}">
+        <div style="font-size:20px">${NOTE_ICONS[n.type]||'📝'}</div>
+        <div class="f1 truncate">
+          <div class="semi" style="font-size:13px">${m?.name||'Unknown'}</div>
+          <div class="xsmall muted truncate">${n.content.slice(0,60)}…</div>
+        </div>
+        <div class="xsmall muted shrink0">${fmtShort(n.date)}</div>
+      </div>
+    `}).join('')}
+  `;
+}
+
+function bindDashboard() {}
+function filterNav(page, group, status) {
+  memberFilter.group = group; memberFilter.status = status;
+  navigate(page);
+}
+
+// ══════════════════════════════════════════════
+//  CONGREGATION
+// ══════════════════════════════════════════════
+function renderMembers() {
+  const perms = getPerms();
+  let vis = perms.canViewAll ? [...members] : members.filter(m=>m.assignedTo===currentUser.id);
+  if (memberFilter.group!=='All') {
+    if (memberFilter.group==='__visitor') vis=vis.filter(m=>m.memberType==='visitor');
+    else if (memberFilter.group==='__member') vis=vis.filter(m=>m.memberType!=='visitor');
+    else vis=vis.filter(m=>m.groups.includes(memberFilter.group));
+  }
+  if (memberFilter.status!=='All') vis=vis.filter(m=>m.status===memberFilter.status);
+  if (memberFilter.sort==='az') vis.sort((a,b)=>a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0]));
+  else if (memberFilter.sort==='za') vis.sort((a,b)=>b.name.split(' ').slice(-1)[0].localeCompare(a.name.split(' ').slice(-1)[0]));
+  else if (memberFilter.sort==='newest') vis.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+
+  const allGroups = [...new Set(members.flatMap(m=>m.groups))].sort();
+
+  return `
+    <div class="flex gap8" style="margin-bottom:14px;flex-wrap:wrap">
+      <select class="inp" style="flex:2;min-width:130px" id="f-group">
+        <option value="All">All Groups</option>
+        <option value="__member">⛪ Members Only</option>
+        <option value="__visitor">👋 Visitors Only</option>
+        ${allGroups.map(g=>`<option value="${g}" ${memberFilter.group===g?'selected':''}>${g}</option>`).join('')}
+      </select>
+      <select class="inp" style="flex:1;min-width:100px" id="f-status">
+        <option value="All">All Status</option>
+        ${Object.entries(STATUS_CFG).map(([k,v])=>`<option value="${k}" ${memberFilter.status===k?'selected':''}>${v.label}</option>`).join('')}
+      </select>
+      <select class="inp" style="flex:1;min-width:90px" id="f-sort">
+        <option value="az" ${memberFilter.sort==='az'?'selected':''}>A→Z</option>
+        <option value="za" ${memberFilter.sort==='za'?'selected':''}>Z→A</option>
+        <option value="newest" ${memberFilter.sort==='newest'?'selected':''}>Newest</option>
+      </select>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">${vis.length} member${vis.length!==1?'s':''}</div>
+    ${vis.map(m=>{
+      const s=STATUS_CFG[m.status];
+      const lastNote=notes.filter(n=>n.memberId===m.id).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+      return`
+      <div class="member-row" onclick="openMember('${m.id}')">
+        <div class="avatar" style="width:42px;height:42px;font-size:13px;background:${s.color}22;color:${s.color}">${avatarInitials(m.name)}</div>
+        <div class="f1" style="min-width:0">
+          <div class="semi truncate" style="font-size:14px">${m.name}</div>
+          <div class="xsmall muted truncate">${m.groups.join(' · ')}${lastNote?` · ${fmtShort(lastNote.date)}`:''}</div>
+        </div>
+        <div class="flex col" style="align-items:flex-end;gap:4px;flex-shrink:0">
+          ${tagHtml(s.label,s.color)}
+          ${m.memberType==='visitor'?`<span class="tag" style="background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0">👋 Visitor</span>`:''}
+        </div>
+      </div>
+    `}).join('')}
+    ${perms.canEdit?`<div style="height:70px"></div><button onclick="openAddMember()" style="position:fixed;bottom:76px;right:16px;width:52px;height:52px;border-radius:50%;background:var(--purple);border:none;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 16px #6366f155;z-index:50">+</button>`:''}
+  `;
+}
+
+function bindMembers() {
+  document.getElementById('f-group')?.addEventListener('change',e=>{memberFilter.group=e.target.value;renderPage();});
+  document.getElementById('f-status')?.addEventListener('change',e=>{memberFilter.status=e.target.value;renderPage();});
+  document.getElementById('f-sort')?.addEventListener('change',e=>{memberFilter.sort=e.target.value;renderPage();});
+}
+
+// ══════════════════════════════════════════════
+//  MEMBER DETAIL
+// ══════════════════════════════════════════════
+function openMember(id) {
+  selectedMember = getMember(id);
+  document.getElementById('page-title').textContent = 'Member';
+  renderPage();
+  document.getElementById('main-content').scrollTop = 0;
+}
+
+function renderMemberDetail() {
+  const m = selectedMember;
+  if (!m) return '';
+  const s = STATUS_CFG[m.status];
+  const perms = getPerms();
+  const assignee = getTeamMember(m.assignedTo);
+  const mNotes = notes.filter(n=>n.memberId===m.id&&canSeeNote(n)).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const mTasks = tasks.filter(t=>t.memberId===m.id&&!t.done);
+  const spouse = m.spouseId ? getMember(m.spouseId) : null;
+
+  return `
+    <button onclick="goBack()" style="background:none;border:none;color:var(--purple-l);font-size:14px;font-weight:600;cursor:pointer;margin-bottom:16px;padding:0">← Back</button>
+    <div class="detail-hdr">
+      <div class="detail-avatar" style="background:${s.color}22;color:${s.color}">${avatarInitials(m.name)}</div>
+      <div class="f1">
+        <div style="font-size:17px;font-weight:700">${m.name}</div>
+        <div class="flex gap6 center" style="margin-top:4px;flex-wrap:wrap">
+          ${tagHtml(s.label,s.color)}
+          ${m.memberType==='visitor'?`<span class="tag" style="background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0">👋 Visitor</span>`:''}
+        </div>
+      </div>
+      ${perms.canEdit?`<button onclick="openEditMember('${m.id}')" class="icon-btn">✏️</button>`:''}
+    </div>
+
+    <!-- Status update -->
+    ${perms.canEdit?`
+    <div class="card" style="margin-bottom:12px">
+      <div class="lbl" style="margin-bottom:8px">Update Status</div>
+      <div class="status-btns">
+        ${Object.entries(STATUS_CFG).map(([k,v])=>`
+          <button class="status-btn" onclick="updateStatus('${m.id}','${k}')"
+            style="background:${m.status===k?v.color+'22':'transparent'};border-color:${m.status===k?v.color:v.color+'55'};color:${m.status===k?v.color:v.color+'88'}">
+            ${v.label}
+          </button>
+        `).join('')}
+      </div>
+    </div>`:''}
+
+    <!-- Info -->
+    <div class="card" style="margin-bottom:12px">
+      ${m.phone?`<div class="info-row"><div class="info-icon">📞</div><div><div class="info-val">${m.phone}</div><div class="info-lbl">Phone</div></div></div>`:''}
+      ${m.email?`<div class="info-row"><div class="info-icon">✉️</div><div><div class="info-val">${m.email}</div><div class="info-lbl">Email</div></div></div>`:''}
+      ${m.address?`<div class="info-row"><div class="info-icon">📍</div><div><div class="info-val">${m.address}</div><div class="info-lbl">Address</div></div></div>`:''}
+      ${m.birthday?`<div class="info-row"><div class="info-icon">🎂</div><div><div class="info-val">${fmtMD(m.birthday)}</div><div class="info-lbl">Birthday</div></div></div>`:''}
+      ${m.anniversary?`<div class="info-row"><div class="info-icon">💍</div><div><div class="info-val">${fmtMD(m.anniversary)}</div><div class="info-lbl">Anniversary</div></div></div>`:''}
+      ${m.gender?`<div class="info-row"><div class="info-icon">👤</div><div><div class="info-val">${m.gender}</div><div class="info-lbl">Gender</div></div></div>`:''}
+      ${m.maritalStatus?`<div class="info-row"><div class="info-icon">💑</div><div><div class="info-val">${m.maritalStatus.charAt(0).toUpperCase()+m.maritalStatus.slice(1)}${spouse?` — <span style="color:var(--purple-l);cursor:pointer" onclick="openMember('${spouse.id}')">${spouse.name}</span>`:m.spouseName?` — ${m.spouseName}`:''}</div><div class="info-lbl">Marital Status</div></div></div>`:''}
+      ${m.groups.length?`<div class="info-row"><div class="info-icon">🏛</div><div><div class="info-val">${m.groups.join(', ')}</div><div class="info-lbl">Groups</div></div></div>`:''}
+      <div class="info-row"><div class="info-icon">👤</div><div><div class="info-val">${assignee?.name||'To Be Assigned'}</div><div class="info-lbl">Assigned To</div></div></div>
+    </div>
+
+    ${m.hasChildren&&m.children.length?`
+    <div class="card" style="margin-bottom:12px">
+      <div class="lbl" style="margin-bottom:10px">👶 Children</div>
+      ${m.children.map(c=>`
+        <div class="flex between center" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="font-size:14px">${c.name}</div>
+          ${c.birthday?`<div class="xsmall muted">${fmtMD(c.birthday)}</div>`:''}
+        </div>
+      `).join('')}
+    </div>`:''}
+
+    ${mTasks.length?`
+    <div class="sec-hdr"><div class="sec-title">Open Tasks</div></div>
+    ${mTasks.map(t=>{
+      const a=getTeamMember(t.assignedTo);
+      const pc={urgent:'#ef4444',high:'#f59e0b',medium:'#3b82f6',low:'#64748b'};
+      return`<div class="task-row">
+        <div class="task-check" onclick="toggleTask('${t.id}')"></div>
+        <div class="f1"><div style="font-size:13px;font-weight:600">${t.title}</div>
+        <div class="xsmall" style="color:${pc[t.priority]};margin-top:3px">${t.priority} · ${a?.name||'Unassigned'} · Due ${t.due||'TBD'}</div></div>
+      </div>`;
+    }).join('')}`:''}
+
+    <!-- Care notes -->
+    <div class="sec-hdr" style="margin-top:16px">
+      <div class="sec-title">Care History</div>
+      ${perms.canAddNote?`<button onclick="openAddNote('${m.id}')" class="btn btn-primary" style="padding:7px 14px;font-size:12px">+ Add Note</button>`:''}
+    </div>
+    ${mNotes.length===0?`<div class="muted" style="font-size:13px;padding:12px 0">No care notes yet.</div>`:''}
+    ${mNotes.map(n=>`
+      <div class="note-card" style="border-left-color:${n.private?'#f59e0b':'#8b5cf6'}">
+        <div class="flex between center" style="margin-bottom:8px">
+          <div class="flex gap6 center">
+            <span style="font-size:16px">${NOTE_ICONS[n.type]||'📝'}</span>
+            <span class="tag" style="background:#1e2336;color:#94a3b8">${n.type}</span>
+            ${n.private?`<span class="tag" style="background:#f59e0b22;color:#f59e0b">🔒 Private</span>`:''}
+          </div>
+          <div class="xsmall muted">${fmtShort(n.date)} · ${fmtTime(n.date)}</div>
+        </div>
+        <div style="font-size:13.5px;line-height:1.7;color:#cbd5e1">${n.content}</div>
+        <div class="xsmall muted" style="margin-top:8px">— ${n.authorName} · ${n.authorRole}</div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function bindMemberDetail() {
+  // bound inline
+}
+
+function goBack() {
+  selectedMember = null;
+  const titles = {dashboard:'Dashboard',members:'Congregation',tasks:'Tasks',activity:'Activity',team:'Team'};
+  document.getElementById('page-title').textContent = titles[currentPage]||'';
+  renderPage();
+}
+
+function updateStatus(id, status) {
+  const m = getMember(id);
+  if (!m) return;
+  m.status = status;
+  if (selectedMember?.id===id) selectedMember = m;
+  renderPage();
+  showToast(`Status updated to ${STATUS_CFG[status].label}`);
+}
+
+// ══════════════════════════════════════════════
+//  ADD / EDIT MEMBER
+// ══════════════════════════════════════════════
+function openAddMember() {
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function mdSelects(key) {
+    return `<div class="flex gap8 center">
+      <select class="inp" style="flex:2" id="${key}-mm"><option value="">Month</option>${MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('')}</select>
+      <select class="inp" style="flex:1" id="${key}-dd" disabled><option value="">Day</option></select>
+      <button type="button" id="${key}-clear" style="display:none;background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px" onclick="clearMD('${key}')">✕</button>
+    </div>`;
+  }
+  showModal(`
+    <div class="modal-title">Add Member</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div class="lbl" style="margin-bottom:5px">Full Name *</div><input class="inp" id="m-name" placeholder="First and Last Name"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Member Type</div>
+        <select class="inp" id="m-type"><option value="member">Member</option><option value="visitor">Visitor</option></select></div>
+      <div><div class="lbl" style="margin-bottom:5px">Phone</div><input class="inp" id="m-phone" type="tel" placeholder="555-0100"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Email</div><input class="inp" id="m-email" type="email" placeholder="name@email.com"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Gender</div>
+        <select class="inp" id="m-gender"><option value="">Select…</option><option>Male</option><option>Female</option></select></div>
+      <div><div class="lbl" style="margin-bottom:5px">Marital Status</div>
+        <select class="inp" id="m-marital" onchange="toggleSpouse()"><option value="single">Single</option><option value="married">Married</option><option value="widowed">Widowed</option></select></div>
+      <div id="spouse-field" style="display:none"><div class="lbl" style="margin-bottom:5px">Spouse Name</div><input class="inp" id="m-spouse" placeholder="Spouse name"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Birthday</div>${mdSelects('m-bday')}</div>
+      <div><div class="lbl" style="margin-bottom:5px">Anniversary</div>${mdSelects('m-anniv')}</div>
+      <div><div class="lbl" style="margin-bottom:5px">Groups</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px" id="group-select">
+          ${GROUPS.map(g=>`<button type="button" class="note-type-btn" data-group="${g}" onclick="toggleGroup(this)">${g}</button>`).join('')}
+        </div>
+      </div>
+      <div class="flex gap10" style="margin-top:8px">
+        <button onclick="doAddMember()" class="btn btn-primary f1">Add Member</button>
+        <button onclick="closeModal()" class="btn btn-secondary" style="padding:11px 16px">Cancel</button>
+      </div>
+    </div>
+  `, setupMDSelects.bind(null,['m-bday','m-anniv']));
+}
+
+function setupMDSelects(keys) {
+  keys.forEach(key=>{
+    const mm = document.getElementById(`${key}-mm`);
+    const dd = document.getElementById(`${key}-dd`);
+    const cl = document.getElementById(`${key}-clear`);
+    if (!mm) return;
+    mm.addEventListener('change',()=>{
+      const m = mm.value;
+      dd.disabled = !m;
+      dd.innerHTML = '<option value="">Day</option>';
+      if (m) {
+        const days = new Date(2000,parseInt(m),0).getDate();
+        for(let i=1;i<=days;i++) dd.innerHTML+=`<option value="${String(i).padStart(2,'0')}">${i}</option>`;
+        if (cl) cl.style.display='inline';
+      } else { if(cl) cl.style.display='none'; dd.disabled=true; }
+    });
+    dd.addEventListener('change',()=>{ if(cl) cl.style.display = mm.value?'inline':'none'; });
+  });
+}
+
+function clearMD(key) {
+  const mm = document.getElementById(`${key}-mm`);
+  const dd = document.getElementById(`${key}-dd`);
+  const cl = document.getElementById(`${key}-clear`);
+  if(mm) mm.value='';
+  if(dd){ dd.innerHTML='<option value="">Day</option>'; dd.disabled=true; }
+  if(cl) cl.style.display='none';
+}
+
+function getMDVal(key) {
+  const mm = document.getElementById(`${key}-mm`)?.value;
+  const dd = document.getElementById(`${key}-dd`)?.value;
+  return mm&&dd ? `${mm}-${dd}` : mm ? `${mm}-01` : '';
+}
+
+function toggleSpouse() {
+  const v = document.getElementById('m-marital')?.value;
+  document.getElementById('spouse-field').style.display = v==='married'?'block':'none';
+}
+function toggleGroup(btn) { btn.classList.toggle('active'); }
+
+function doAddMember() {
+  const name = document.getElementById('m-name')?.value.trim();
+  if (!name) { showToast('⚠ Name is required'); return; }
+  const selectedGroups = [...document.querySelectorAll('#group-select .note-type-btn.active')].map(b=>b.dataset.group);
+  const newM = {
+    id: uid(), name,
+    phone: document.getElementById('m-phone')?.value||'',
+    email: document.getElementById('m-email')?.value||'',
+    address: '', birthday: getMDVal('m-bday'), anniversary: getMDVal('m-anniv'),
+    status:'active', assignedTo: currentUser.id, groups: selectedGroups,
+    gender: document.getElementById('m-gender')?.value||'',
+    maritalStatus: document.getElementById('m-marital')?.value||'single',
+    spouseName: document.getElementById('m-spouse')?.value||'',
+    spouseId: null, hasChildren:false, children:[],
+    memberType: document.getElementById('m-type')?.value||'member',
+    createdAt: new Date().toISOString(),
+  };
+  members.push(newM);
+  closeModal();
+  showToast(`${name} added ✓`);
+  renderPage();
+}
+
+function openEditMember(id) {
+  const m = getMember(id);
+  if (!m) return;
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function toMD(d){ if(!d) return {mm:'',dd:''}; const p=d.split('-'); return p.length===3?{mm:p[1],dd:p[2]}:{mm:p[0],dd:p[1]}; }
+  const bd=toMD(m.birthday), an=toMD(m.anniversary);
+
+  function mdSelects(key, mm, dd) {
+    const days = mm ? new Date(2000,parseInt(mm),0).getDate() : 31;
+    return `<div class="flex gap8 center">
+      <select class="inp" style="flex:2" id="${key}-mm">
+        <option value="">Month</option>
+        ${MONTHS.map((mn,i)=>`<option value="${String(i+1).padStart(2,'0')}" ${String(i+1).padStart(2,'0')===mm?'selected':''}>${mn}</option>`).join('')}
+      </select>
+      <select class="inp" style="flex:1" id="${key}-dd" ${mm?'':'disabled'}>
+        <option value="">Day</option>
+        ${Array.from({length:days},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}" ${String(i+1).padStart(2,'0')===dd?'selected':''}>${i+1}</option>`).join('')}
+      </select>
+      <button type="button" id="${key}-clear" style="${mm?'':'display:none'};background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px" onclick="clearMD('${key}')">✕</button>
+    </div>`;
+  }
+
+  showModal(`
+    <div class="modal-title">Edit Member</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div class="lbl" style="margin-bottom:5px">Full Name *</div><input class="inp" id="m-name" value="${m.name}"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Member Type</div>
+        <select class="inp" id="m-type"><option value="member" ${m.memberType==='member'?'selected':''}>Member</option><option value="visitor" ${m.memberType==='visitor'?'selected':''}>Visitor</option></select></div>
+      <div><div class="lbl" style="margin-bottom:5px">Phone</div><input class="inp" id="m-phone" value="${m.phone||''}"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Email</div><input class="inp" id="m-email" value="${m.email||''}"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Gender</div>
+        <select class="inp" id="m-gender"><option value="">Select…</option><option ${m.gender==='Male'?'selected':''}>Male</option><option ${m.gender==='Female'?'selected':''}>Female</option></select></div>
+      <div><div class="lbl" style="margin-bottom:5px">Marital Status</div>
+        <select class="inp" id="m-marital" onchange="toggleSpouse()">
+          <option value="single" ${m.maritalStatus==='single'?'selected':''}>Single</option>
+          <option value="married" ${m.maritalStatus==='married'?'selected':''}>Married</option>
+          <option value="widowed" ${m.maritalStatus==='widowed'?'selected':''}>Widowed</option>
+        </select></div>
+      <div id="spouse-field" style="display:${m.maritalStatus==='married'?'block':'none'}"><div class="lbl" style="margin-bottom:5px">Spouse Name</div><input class="inp" id="m-spouse" value="${m.spouseName||''}"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Birthday</div>${mdSelects('m-bday',bd.mm,bd.dd)}</div>
+      <div><div class="lbl" style="margin-bottom:5px">Anniversary</div>${mdSelects('m-anniv',an.mm,an.dd)}</div>
+      <div><div class="lbl" style="margin-bottom:5px">Groups</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px" id="group-select">
+          ${GROUPS.map(g=>`<button type="button" class="note-type-btn ${m.groups.includes(g)?'active':''}" data-group="${g}" onclick="toggleGroup(this)">${g}</button>`).join('')}
+        </div>
+      </div>
+      <div class="flex gap10" style="margin-top:8px">
+        <button onclick="doEditMember('${id}')" class="btn btn-primary f1">💾 Save Changes</button>
+        <button onclick="closeModal()" class="btn btn-secondary" style="padding:11px 16px">Cancel</button>
+      </div>
+    </div>
+  `, setupMDSelects.bind(null,['m-bday','m-anniv']));
+}
+
+function doEditMember(id) {
+  const m = getMember(id);
+  if (!m) return;
+  const name = document.getElementById('m-name')?.value.trim();
+  if (!name) { showToast('⚠ Name is required'); return; }
+  const selectedGroups = [...document.querySelectorAll('#group-select .note-type-btn.active')].map(b=>b.dataset.group);
+  m.name = name;
+  m.phone = document.getElementById('m-phone')?.value||'';
+  m.email = document.getElementById('m-email')?.value||'';
+  m.gender = document.getElementById('m-gender')?.value||'';
+  m.maritalStatus = document.getElementById('m-marital')?.value||'single';
+  m.spouseName = document.getElementById('m-spouse')?.value||'';
+  m.birthday = getMDVal('m-bday');
+  m.anniversary = getMDVal('m-anniv');
+  m.memberType = document.getElementById('m-type')?.value||'member';
+  m.groups = selectedGroups;
+  selectedMember = m;
+  closeModal();
+  showToast(`${name} updated ✓`);
+  renderPage();
+}
+
+// ══════════════════════════════════════════════
+//  ADD NOTE
+// ══════════════════════════════════════════════
+function openAddNote(memberId) {
+  showModal(`
+    <div class="modal-title">Add Care Note</div>
+    <div class="lbl" style="margin-bottom:8px">Note Type</div>
+    <div class="note-types" id="note-types">
+      ${Object.entries(NOTE_ICONS).map(([t,i],idx)=>`<button class="note-type-btn ${idx===0?'active':''}" data-type="${t}" onclick="selectNoteType(this)">${i} ${t}</button>`).join('')}
+    </div>
+    <div class="lbl" style="margin-bottom:6px">Note</div>
+    <textarea class="inp" id="note-content" placeholder="Care interaction details, prayer requests…" style="min-height:110px"></textarea>
+    <div class="flex gap10 center" style="margin-top:10px">
+      <input type="checkbox" id="note-private" style="width:18px;height:18px;accent-color:var(--purple)"/>
+      <label for="note-private" class="lbl" style="margin:0">🔒 Private (senior leadership only)</label>
+    </div>
+    <div class="flex gap10" style="margin-top:16px">
+      <button onclick="doAddNote('${memberId}')" class="btn btn-primary f1">Save Note</button>
+      <button onclick="closeModal()" class="btn btn-secondary" style="padding:11px 16px">Cancel</button>
+    </div>
+  `);
+}
+
+function selectNoteType(btn) {
+  document.querySelectorAll('#note-types .note-type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function doAddNote(memberId) {
+  const content = document.getElementById('note-content')?.value.trim();
+  if (!content) { showToast('⚠ Please write a note'); return; }
+  const typeBtn = document.querySelector('#note-types .note-type-btn.active');
+  const type = typeBtn?.dataset.type||'visit';
+  const isPrivate = document.getElementById('note-private')?.checked||false;
+  notes.unshift({
+    id: uid(), memberId, authorId: currentUser.id,
+    authorName: currentUser.name, authorRole: currentUser.role,
+    type, content, private: isPrivate,
+    date: new Date().toISOString(),
+  });
+  closeModal();
+  showToast('Care note saved ✓');
+  renderPage();
+}
+
+// ══════════════════════════════════════════════
+//  TASKS
+// ══════════════════════════════════════════════
+function renderTasks() {
+  const perms = getPerms();
+  let vis = perms.canViewAll ? [...tasks] : tasks.filter(t=>t.assignedTo===currentUser.id);
+  const open = vis.filter(t=>!t.done).sort((a,b)=>{
+    const po={urgent:0,high:1,medium:2,low:3};
+    return (po[a.priority]||2)-(po[b.priority]||2);
+  });
+  const done = vis.filter(t=>t.done);
+  const pc={urgent:'var(--red)',high:'var(--gold)',medium:'var(--blue)',low:'var(--muted)'};
+
+  return `
+    <div class="flex gap8" style="margin-bottom:14px">
+      <button onclick="taskFilter='open';renderPage()" class="btn ${taskFilter==='open'?'btn-primary':'btn-secondary'}" style="flex:1">Open (${open.length})</button>
+      <button onclick="taskFilter='done';renderPage()" class="btn ${taskFilter==='done'?'btn-primary':'btn-secondary'}" style="flex:1">Completed (${done.length})</button>
+    </div>
+    ${(taskFilter==='open'?open:done).map(t=>{
+      const m=getMember(t.memberId);
+      const a=getTeamMember(t.assignedTo);
+      return`<div class="task-row">
+        <div class="task-check ${t.done?'done':''}" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</div>
+        <div class="f1">
+          <div style="font-size:13px;font-weight:600;${t.done?'text-decoration:line-through;color:var(--muted)':''}">${t.title}</div>
+          <div class="flex gap8 center" style="margin-top:4px;flex-wrap:wrap">
+            <span class="xsmall" style="color:${pc[t.priority]||'var(--muted)'}">${t.priority}</span>
+            ${m?`<span class="xsmall muted">· ${m.name}</span>`:''}
+            ${a?`<span class="xsmall muted">· ${a.name.split(' ').slice(-1)[0]}</span>`:''}
+            <span class="xsmall muted">· Due ${t.due||'TBD'}</span>
+          </div>
+        </div>
+        ${m?`<button onclick="openMember('${m.id}')" class="icon-btn" style="font-size:11px;width:28px;height:28px">👤</button>`:''}
+      </div>`;
+    }).join('')}
+    <div style="height:70px"></div>
+    <button onclick="openAddTask()" style="position:fixed;bottom:76px;right:16px;width:52px;height:52px;border-radius:50%;background:var(--purple);border:none;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 16px #6366f155;z-index:50">+</button>
+  `;
+}
+
+function bindTasks() {}
+
+function toggleTask(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t) return;
+  t.done = !t.done;
+  showToast(t.done?'Task completed ✓':'Task reopened');
+  renderPage();
+}
+
+function openAddTask() {
+  showModal(`
+    <div class="modal-title">Create Task</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div class="lbl" style="margin-bottom:5px">Task</div><input class="inp" id="t-title" placeholder="What needs to be done?"/></div>
+      <div><div class="lbl" style="margin-bottom:5px">Assign To</div>
+        <select class="inp" id="t-assign">
+          <option value="">— To Be Assigned —</option>
+          ${ROLES.map(r=>`<option value="${r.id}" ${r.id===currentUser.id?'selected':''}>${r.name} · ${r.role}</option>`).join('')}
+        </select></div>
+      <div><div class="lbl" style="margin-bottom:5px">Priority</div>
+        <select class="inp" id="t-priority">
+          <option value="medium">Medium</option><option value="urgent">Urgent</option>
+          <option value="high">High</option><option value="low">Low</option>
+        </select></div>
+      <div>
+        <div class="lbl" style="margin-bottom:5px">Due Date</div>
+        <div style="position:relative">
+          <input class="inp" type="date" id="t-due"/>
+          <button type="button" id="t-due-clear" onclick="document.getElementById('t-due').value=''" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px">✕</button>
+        </div>
+      </div>
+      <div><div class="lbl" style="margin-bottom:5px">Member (optional)</div>
+        <select class="inp" id="t-member">
+          <option value="">— No member —</option>
+          ${members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}
+        </select></div>
+      <div class="flex gap10" style="margin-top:8px">
+        <button onclick="doAddTask()" class="btn btn-primary f1">Create Task</button>
+        <button onclick="closeModal()" class="btn btn-secondary" style="padding:11px 16px">Cancel</button>
+      </div>
+    </div>
+  `);
+}
+
+function doAddTask() {
+  const title = document.getElementById('t-title')?.value.trim();
+  if (!title) { showToast('⚠ Task title is required'); return; }
+  tasks.unshift({
+    id: uid(), title,
+    memberId: document.getElementById('t-member')?.value||null,
+    assignedTo: document.getElementById('t-assign')?.value||currentUser.id,
+    priority: document.getElementById('t-priority')?.value||'medium',
+    due: document.getElementById('t-due')?.value||'',
+    done: false, createdAt: new Date().toISOString(),
+  });
+  closeModal();
+  showToast('Task created ✓');
+  renderPage();
+}
+
+// ══════════════════════════════════════════════
+//  ACTIVITY
+// ══════════════════════════════════════════════
+function renderActivity() {
+  const sorted = notes.filter(n=>canSeeNote(n)).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return `
+    <div class="sec-hdr"><div class="sec-title">All Care Activity</div></div>
+    ${sorted.map(n=>{
+      const m=getMember(n.memberId);
+      const rc=ROLE_COLOR[n.authorRole]||'#6366f1';
+      return`
+      <div style="display:flex;gap:12px;margin-bottom:20px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="avatar" style="width:36px;height:36px;font-size:11px;background:${rc}22;color:${rc};border-radius:9px">${avatarInitials(n.authorName)}</div>
+          <div style="width:1px;flex:1;background:var(--border);margin-top:6px"></div>
+        </div>
+        <div class="f1" style="padding-bottom:20px">
+          <div class="flex between" style="margin-bottom:6px;flex-wrap:wrap;gap:4px">
+            <div class="semi" style="font-size:13px">${n.authorName}</div>
+            <div class="xsmall muted">${fmtShort(n.date)} · ${fmtTime(n.date)}</div>
+          </div>
+          ${m?`<div class="xsmall" style="color:var(--purple-l);margin-bottom:6px;cursor:pointer" onclick="openMember('${m.id}')">Re: ${m.name}</div>`:''}
+          <div class="note-card" style="border-left-color:${n.private?'#f59e0b':'#8b5cf6'}">
+            <div class="flex gap6 center" style="margin-bottom:6px">
+              <span>${NOTE_ICONS[n.type]||'📝'}</span>
+              <span class="tag" style="background:#1e2336;color:#94a3b8">${n.type}</span>
+              ${n.private?`<span class="tag" style="background:#f59e0b22;color:#f59e0b">🔒</span>`:''}
+            </div>
+            <div style="font-size:13px;line-height:1.65;color:#cbd5e1">${n.content}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  TEAM
+// ══════════════════════════════════════════════
+function renderTeam() {
+  return `
+    <div class="sec-hdr"><div class="sec-title">Pastoral Team</div></div>
+    ${ROLES.map(r=>`
+      <div class="card flex gap12 center" style="margin-bottom:10px">
+        <div class="avatar" style="width:44px;height:44px;font-size:14px;border-radius:11px;background:${r.color}22;color:${r.color}">${r.initials}</div>
+        <div class="f1">
+          <div class="semi" style="font-size:14px">${r.name}</div>
+          <div class="xsmall" style="color:${r.color};margin-top:2px">${r.role}</div>
+        </div>
+        ${r.id===currentUser.id?`<span class="tag" style="background:var(--purple-dim);color:var(--purple-l);border:1px solid var(--purple)">You</span>`:''}
+      </div>
+    `).join('')}
+    <a href="shepherdcare_tutorial.html" style="display:flex;align-items:center;gap:12px;background:var(--purple-bg);border:1px solid var(--purple);border-radius:var(--radius);padding:16px;margin-bottom:12px;text-decoration:none">
+      <span style="font-size:22px">📖</span>
+      <div>
+        <div style="font-size:14px;font-weight:700;color:var(--purple-l)">Demo Guide</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Walkthrough of every feature + Ready for the Real Thing</div>
+      </div>
+      <span style="margin-left:auto;color:var(--purple-l);font-size:18px">→</span>
+    </a>
+    <div class="card" style="margin-top:12px">
+      <div class="lbl" style="margin-bottom:12px">Role Permissions</div>
+      ${[
+        ['Senior Pastor','#6366f1','Full access — all members, private notes, team management'],
+        ['Co-Pastor','#3b82f6','All members and notes · Cannot manage team'],
+        ['Care Pastor','#10b981','All members and notes · Can delete members'],
+        ['Elder','#f59e0b','All members and notes · Cannot delete members'],
+        ['Youth Minister','#ec4899','Add care notes · Limited member visibility'],
+        ['Volunteer','#8b5cf6','Edit member records · Cannot add care notes'],
+      ].map(([role,color,desc])=>`
+        <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <div class="semi" style="font-size:13px;color:${color};margin-bottom:3px">${role}</div>
+          <div class="xsmall muted">${desc}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  SEARCH
+// ══════════════════════════════════════════════
+document.getElementById('search-btn').onclick = ()=>{
+  document.getElementById('search-overlay').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('search-input').focus(),80);
+};
+document.getElementById('search-close').onclick = ()=>{
+  document.getElementById('search-overlay').classList.add('hidden');
+  document.getElementById('search-input').value='';
+  document.getElementById('search-results').innerHTML='';
+};
+document.getElementById('search-input').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  const res = document.getElementById('search-results');
+  if (!q) { res.innerHTML=''; return; }
+  const perms = getPerms();
+  const vis = perms.canViewAll ? members : members.filter(m=>m.assignedTo===currentUser.id);
+  const mRes = vis.filter(m=>
+    m.name.toLowerCase().includes(q)||
+    (m.email||'').toLowerCase().includes(q)||
+    (m.phone||'').includes(q)||
+    m.groups.some(g=>g.toLowerCase().includes(q))||
+    (m.children||[]).some(c=>(c.name||'').toLowerCase().includes(q))
+  ).slice(0,6);
+  const nRes = notes.filter(n=>canSeeNote(n)&&n.content.toLowerCase().includes(q)).slice(0,3);
+  res.innerHTML = `
+    ${mRes.length?`<div class="lbl" style="padding:4px;margin-bottom:6px">Members</div>${mRes.map(m=>{const s=STATUS_CFG[m.status];const child=(m.children||[]).find(c=>(c.name||'').toLowerCase().includes(q));return`
+      <div class="search-result" onclick="selectSearchMember('${m.id}')">
+        <div class="avatar" style="width:36px;height:36px;font-size:12px;background:${s.color}22;color:${s.color}">${avatarInitials(m.name)}</div>
+        <div class="f1 truncate">
+          <div class="semi truncate" style="font-size:13px">${m.name}</div>
+          <div class="xsmall muted truncate">${m.groups.join(' · ')}${child?` · 👶 ${child.name}`:''}</div>
+        </div>
+        ${tagHtml(s.label,s.color)}
+      </div>`;}).join('')}`:''}
+    ${nRes.length?`<div class="lbl" style="padding:4px;margin:8px 0 6px">Care Notes</div>${nRes.map(n=>{const m=getMember(n.memberId);return`
+      <div class="search-result" onclick="${m?`selectSearchMember('${m.id}')`:''}" style="opacity:0.9">
+        <div style="font-size:20px">${NOTE_ICONS[n.type]||'📝'}</div>
+        <div class="f1 truncate">
+          <div class="semi xsmall">${m?.name||'Unknown'}</div>
+          <div class="xsmall muted truncate">${n.content.slice(0,55)}…</div>
+        </div>
+      </div>`;}).join('')}`:''}
+    ${!mRes.length&&!nRes.length?`<div class="muted" style="font-size:13px;padding:20px;text-align:center">No results for "${q}"</div>`:''}
+  `;
+});
+
+function selectSearchMember(id) {
+  document.getElementById('search-overlay').classList.add('hidden');
+  document.getElementById('search-input').value='';
+  currentPage = 'members';
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.toggle('active',b.dataset.page==='members'));
+  openMember(id);
+}
+
+// ══════════════════════════════════════════════
+//  NAV BINDING
+// ══════════════════════════════════════════════
+document.querySelectorAll('.bnav-item').forEach(btn=>{
+  btn.addEventListener('click',()=>{ memberFilter={group:'All',status:'All',sort:'az'}; navigate(btn.dataset.page); });
+});
+document.getElementById('modal-overlay').addEventListener('click', e=>{
+  if (e.target===document.getElementById('modal-overlay')) closeModal();
+});
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+buildLoginScreen();
+</script>
+</body>
+</html>
