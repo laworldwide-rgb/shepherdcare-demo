@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShepherdCare · Demo Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0d0f1a;--surface:#131722;--card:#1a1e2e;--border:#2a2d3a;--purple:#6366f1;--purple-l:#a78bfa;--purple-bg:#1e1b4b;--gold:#f59e0b;--green:#10b981;--red:#ef4444;--text:#e8e4d9;--soft:#94a3b8;--muted:#64748b;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;}
+    .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;}
+    .header-logo{font-size:17px;font-weight:700;color:var(--purple-l);}
+    .demo-badge{background:var(--purple);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;}
+    .back-btn{margin-left:auto;background:var(--purple-bg);color:var(--purple-l);border:1px solid var(--purple);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;text-decoration:none;}
+    .hero{text-align:center;padding:52px 24px 36px;max-width:640px;margin:0 auto;}
+    .hero-icon{width:66px;height:66px;background:var(--purple-bg);border:1px solid var(--purple);border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px;}
+    .hero h1{font-family:'DM Serif Display',serif;font-size:32px;margin-bottom:10px;}
+    .hero p{font-size:14px;color:var(--soft);max-width:480px;margin:0 auto 18px;}
+    .demo-notice{display:inline-flex;align-items:center;gap:8px;background:var(--purple-bg);border:1px solid var(--purple);border-radius:10px;padding:9px 16px;font-size:12px;color:var(--purple-l);font-weight:500;}
+    .content{max-width:680px;margin:0 auto;padding:0 24px 80px;}
+    .section-label{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--purple-l);margin:40px 0 16px;}
+    .step{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;}
+    .step-num{width:32px;height:32px;background:var(--purple-bg);border:1.5px solid var(--purple);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--purple-l);flex-shrink:0;}
+    .step h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:5px;}
+    .step p{font-size:13px;color:var(--soft);line-height:1.65;}
+    .tip{margin-top:9px;background:var(--surface);border-left:3px solid var(--purple);border-radius:0 7px 7px 0;padding:7px 12px;font-size:12px;color:var(--muted);}
+    .tip strong{color:var(--purple-l);}
+    .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;}
+    @media(max-width:480px){.role-grid{grid-template-columns:1fr;}}
+    .role-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;}
+    .role-av{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+    .role-name{font-size:12px;font-weight:700;color:var(--text);}
+    .role-title{font-size:11px;margin-top:1px;}
+    .role-desc{font-size:11px;color:var(--soft);margin-top:3px;line-height:1.5;}
+    .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px;}
+    @media(max-width:480px){.feature-grid{grid-template-columns:1fr;}}
+    .fc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+    .fc-icon{font-size:18px;margin-bottom:6px;display:block;}
+    .fc h4{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+    .fc p{font-size:12px;color:var(--soft);line-height:1.6;}
+    .status-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+    .si{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:12px;}
+    .sp{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;min-width:84px;text-align:center;}
+    .si p{font-size:12px;color:var(--soft);}
+    hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
+    .cta{background:linear-gradient(135deg,#1e1b4b,#1a1e2e);border:1px solid var(--purple);border-radius:18px;padding:36px 24px;text-align:center;}
+    .cta h2{font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:10px;}
+    .cta p{font-size:14px;color:var(--soft);max-width:420px;margin:0 auto 22px;line-height:1.7;}
+    .cta-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:24px;}
+    .cp{background:#ffffff11;border:1px solid #ffffff22;color:var(--purple-l);font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px;}
+    .cta-btn{display:inline-block;background:var(--purple);color:#fff;font-size:14px;font-weight:700;padding:13px 30px;border-radius:10px;text-decoration:none;}
+    .cta-sub{font-size:11px;color:var(--muted);margin-top:12px;}
+    .footer{text-align:center;padding:24px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);}
+    .footer span{color:var(--purple-l);}
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="header-logo">&#10022; ShepherdCare</div>
+  <span class="demo-badge">DEMO</span>
+  <a href="index.html" class="back-btn">&#8592; Back to Demo</a>
+</div>
+<div class="hero">
+  <div class="hero-icon">&#127918;</div>
+  <h1>Demo Guide</h1>
+  <p>A quick walkthrough of the ShepherdCare demo. Explore every feature freely with no experience needed.</p>
+  <div class="demo-notice">&#128260; Sample data only &middot; Resets every login &middot; Nothing is saved permanently</div>
+</div>
+<div class="content">
+  <div class="section-label">The Staff &mdash; Choose a Role to Sign In As</div>
+  <p style="font-size:13px;color:var(--soft);margin-bottom:14px">Each role sees a different version of the app. Start with <strong style="color:#6366f1">Pastor David Mercer</strong> to see full access, then try Volunteer to see the most limited view.</p>
+  <div class="role-grid">
+    <div class="role-card"><div class="role-av" style="background:#6366f122;color:#6366f1">DM</div><div><div class="role-name">Pastor David Mercer</div><div class="role-title" style="color:#6366f1">Senior Pastor</div><div class="role-desc">Full access &mdash; all members, private notes, and team management.</div></div></div>
+    <div class="role-card"><div class="role-av" style="background:#3b82f622;color:#3b82f6">LO</div><div><div class="role-name">Pastor Lisa Okafor</div><div class="role-title" style="color:#3b82f6">Co-Pastor</div><div class="role-desc">All members and notes. Cannot manage team accounts.</div></div></div>
+    <div class="role-card"><div class="role-av" style="background:#10b98122;color:#10b981">JW</div><div><div class="role-name">Pastor James Whitfield</div><div class="role-title" style="color:#10b981">Care Pastor</div><div class="role-desc">All members and notes. Cannot see others' private notes.</div></div></div>
+    <div class="role-card"><div class="role-av" style="background:#f59e0b22;color:#f59e0b">RS</div><div><div class="role-name">Elder Ruth Simmons</div><div class="role-title" style="color:#f59e0b">Elder</div><div class="role-desc">All members and notes. Cannot delete members.</div></div></div>
+    <div class="role-card"><div class="role-av" style="background:#ec489922;color:#ec4899">MH</div><div><div class="role-name">Marcus Hill</div><div class="role-title" style="color:#ec4899">Youth Minister</div><div class="role-desc">Can add care notes. Limited congregation visibility.</div></div></div>
+    <div class="role-card"><div class="role-av" style="background:#8b5cf622;color:#8b5cf6">ST</div><div><div class="role-name">Sandra Torres</div><div class="role-title" style="color:#8b5cf6">Volunteer</div><div class="role-desc">Edit member records. Cannot add care notes.</div></div></div>
+  </div>
+  <div class="tip"><strong>Tip:</strong> Tap your avatar in the top-right corner at any time to switch roles mid-session.</div>
+
+  <div class="section-label">Explore the Demo</div>
+  <div class="step"><div class="step-num">1</div><div><h3>&#8962; Start on the Dashboard</h3><p>Notice the four stat tiles at the top &mdash; tap any to jump to a filtered view. <strong style="color:#ef4444">Brother Robert Holloway</strong> is flagged Critical (currently hospitalized). Scroll down to see upcoming birthdays, anniversaries, and recent care activity from the whole team.</p></div></div>
+  <div class="step"><div class="step-num">2</div><div><h3>&#128101; Browse the Congregation</h3><p>Tap Congregation in the bottom nav. Filter by ministry group, care status, or Visitors Only. Tap any member to open their full profile.<div class="tip"><strong>Tip:</strong> Notice <strong>Brittany Foster</strong> has a &#128075; Visitor badge. Filter by Visitors Only to find her quickly.</div></p></div></div>
+  <div class="step"><div class="step-num">3</div><div><h3>&#128100; Explore a Member Profile</h3><p>Open Robert Holloway to see his care history, open tasks, and family info. Update his status with the colored buttons. Notice notes from multiple staff members already logged.<div class="tip"><strong>Tip:</strong> Sign in as Co-Pastor Lisa and open Patricia Holloway &mdash; you will see a &#128274; Private note that Volunteers cannot read.</div></p></div></div>
+  <div class="step"><div class="step-num">4</div><div><h3>&#128221; Add a Care Note</h3><p>From any member profile tap <strong style="color:#a78bfa">+ Add Note</strong>. Choose Visit, Hospital, Call, Text, Prayer, Meeting, or Email. Write a note, optionally mark it Private, and save. It appears immediately in the member's care history.</p></div></div>
+  <div class="step"><div class="step-num">5</div><div><h3>&#9989; Work with Tasks</h3><p>Tap Tasks in the nav. Color-coded by priority &mdash; red Urgent, yellow High, blue Medium. Check any task to complete it. Tap <strong style="color:#a78bfa">+</strong> to create a new one with assignee, priority, and due date.</p></div></div>
+  <div class="step"><div class="step-num">6</div><div><h3>&#128203; Check the Activity Feed</h3><p>Tap Activity for a chronological timeline of all care interactions across the whole team. This is how leadership stays informed without micromanaging.</p></div></div>
+  <div class="step"><div class="step-num">7</div><div><h3>&#128269; Search Anything</h3><p>Tap the &#128269; icon in the top bar. Search a name, a group like "Seniors", or a word from a care note like "hospital". You can even search a child's name to find their parent's profile.</p></div></div>
+  <div class="step"><div class="step-num">8</div><div><h3>&#43; Add a Member</h3><p>In the Congregation page tap the purple <strong style="color:#a78bfa">+</strong> button (bottom right). Add a name, contact info, birthday, marital status, groups, and member type. It appears instantly &mdash; and resets when you sign in again.</p></div></div>
+
+  <hr/>
+
+  <div class="section-label">What's in ShepherdCare</div>
+  <div class="feature-grid">
+    <div class="fc"><span class="fc-icon">&#128100;</span><h4>Member Profiles</h4><p>Contact info, family details, spouse linking, children, groups, and complete care history.</p></div>
+    <div class="fc"><span class="fc-icon">&#128203;</span><h4>Care Notes</h4><p>Log visits, calls, hospital trips, prayers, texts, and more. Private notes for sensitive conversations.</p></div>
+    <div class="fc"><span class="fc-icon">&#9989;</span><h4>Task Management</h4><p>Assign follow-up tasks to any team member with priority levels and due dates.</p></div>
+    <div class="fc"><span class="fc-icon">&#127874;</span><h4>Milestones</h4><p>Birthdays and anniversaries surfaced on the dashboard 30 days in advance.</p></div>
+    <div class="fc"><span class="fc-icon">&#128075;</span><h4>Visitor Tracking</h4><p>Distinguish visitors from members. Filter to focus your follow-up efforts.</p></div>
+    <div class="fc"><span class="fc-icon">&#128202;</span><h4>Activity Feed</h4><p>A live timeline of all care interactions across your entire pastoral team.</p></div>
+  </div>
+
+  <div class="section-label">Member Status System</div>
+  <div class="status-list">
+    <div class="si"><div class="sp" style="background:#10b98122;color:#10b981;border:1px solid #10b98144">Active</div><p>Member is engaged and doing well. No immediate care needed.</p></div>
+    <div class="si"><div class="sp" style="background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b44">Needs Care</div><p>Member needs follow-up &mdash; a call, visit, or text soon.</p></div>
+    <div class="si"><div class="sp" style="background:#ef444422;color:#ef4444;border:1px solid #ef444444">Critical</div><p>Urgent care needed. The entire team is alerted immediately.</p></div>
+  </div>
+
+  <hr/>
+
+  <div class="cta">
+    <div style="font-size:36px;margin-bottom:12px">&#10022;</div>
+    <h2>Ready for the Real Thing?</h2>
+    <p>ShepherdCare can be set up for your church with your real team, your congregation, and your data &mdash; fully configured and ready to use from day one.</p>
+    <div class="cta-pills">
+      <span class="cp">Your congregation</span>
+      <span class="cp">Your team &amp; roles</span>
+      <span class="cp">Installable app</span>
+      <span class="cp">Private &amp; secure</span>
+      <span class="cp">Full onboarding support</span>
+    </div>
+    <a href="mailto:laworldwide@gmail.com?subject=ShepherdCare%20Inquiry" class="cta-btn">Get in Touch &rarr;</a>
+    <div class="cta-sub">Contact Pastor Ellery Aguayo &middot; laworldwide@gmail.com</div>
+  </div>
+</div>
+<div class="footer"><span>&#10022; ShepherdCare</span> &middot; Grace Community Church Demo &middot; All sample data</div>
+</body>
+</html>
